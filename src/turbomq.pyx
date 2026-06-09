@@ -34,18 +34,19 @@ cdef class TurboEngine:
     >>> engine.run()
     """
 
-    def __cinit__(self, bytes url, int num_threads=0):
+    def __cinit__(self, object url, int num_threads=0):
+        cdef bytes url_bytes = _to_bytes(url)
         if num_threads <= 0:
             num_threads = multiprocessing.cpu_count() * 4
 
-        if url.find('://') < 0:
+        if url_bytes.find(b'://') < 0:
             raise TurboException('Url [{}] is invalid. Example: tcp://host:port'.format(url))
-        protocol, address, = url.split('://')
+        protocol, address, = url_bytes.split(b'://')
 
-        if address.find(':') < 0:
+        if address.find(b':') < 0:
             raise TurboException('Url [{}] is invalid. Example: tcp://host:port'.format(url))
 
-        host, port, = address.split(':')
+        host, port, = address.split(b':')
         self.handle = turbo_engine_create(protocol, host, int(port), num_threads)
 
     cdef turbo_queue_t* _get_queue(self, bytes name):
@@ -71,7 +72,7 @@ cdef class TurboEngine:
         with nogil:
             turbo_engine_stop(self.handle)
 
-    def get_queue(self, bytes name):
+    def get_queue(self, object name):
         """
         Creates a new or returns an existed queue using the given name.
 
@@ -81,7 +82,7 @@ cdef class TurboEngine:
         @return: instance of the created queue
         """
 
-        return TurboQueue(self, name)
+        return TurboQueue(self, _to_bytes(name))
 
     def destroy(self):
         """
@@ -107,7 +108,7 @@ cdef class TurboQueue:
     def __cinit__(self, TurboEngine engine, bytes name):
         self.handle = engine._get_queue(name)
 
-    def push(self, bytes topic, bytes content):
+    def push(self, object topic, object content):
         """
         Pushes a new content into the queue categorizing by the topic.
 
@@ -115,12 +116,14 @@ cdef class TurboQueue:
         @param str content: content as bytes
         """
 
-        cdef char* temp = content
-        cdef size_t size = len(content)
+        cdef bytes topic_bytes = _to_bytes(topic)
+        cdef bytes content_bytes = _to_bytes(content)
+        cdef char* temp = content_bytes
+        cdef size_t size = len(content_bytes)
         cdef char* data
         cdef int result
         cdef turbo_message_t* message
-        cdef char* topic_cstr = topic
+        cdef char* topic_cstr = topic_bytes
         with nogil:
             data = <char*>malloc(size)
             memcpy(data, temp, size)
@@ -131,7 +134,7 @@ cdef class TurboQueue:
         if result == -1:
             raise TurboException('Queue push error.')
 
-    def pop(self, bytes topic, int timeout):
+    def pop(self, object topic, int timeout):
         """
         Pops data from the queue categorizing by the given topic. You need to specify timeout in seconds.
         If after the given timeout it could not acquire a data it would return None.
@@ -147,7 +150,8 @@ cdef class TurboQueue:
         cdef bytes content
         cdef char* data
         cdef TurboMessage result
-        cdef char* topic_cstr = topic
+        cdef bytes topic_bytes = _to_bytes(topic)
+        cdef char* topic_cstr = topic_bytes
         with nogil:
             message = turbo_queue_pop(self.handle, topic_cstr, timeout)
         if message == NULL:

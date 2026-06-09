@@ -31,11 +31,11 @@ cdef class TurboWQueue:
     >>> client = TurboClient('tcp://127.0.0.1:33444')
     >>> q = client.declare_queue('test')
     >>> q.push('topic', 'hello')
-    >>> print q.pop('topic', 1)
+    >>> print(q.pop('topic', 1))
     """
-    def __cinit__(self, TurboClient client, bytes name):
+    def __cinit__(self, TurboClient client, object name):
         self.client = client
-        self.name = name
+        self.name = _to_bytes(name)
 
     def push(self, topic, content):
         """
@@ -44,7 +44,7 @@ cdef class TurboWQueue:
         @param str topic: topic key
         @param str content: data
         """
-        return self.client.push(self.name, topic, content)
+        return self.client.push(self.name, _to_bytes(topic), _to_bytes(content))
 
     def pop(self, topic, timeout):
         """
@@ -58,12 +58,12 @@ cdef class TurboWQueue:
         @raise TurboException
         """
 
-        return self.client.pop(self.name, topic, timeout)
+        return self.client.pop(self.name, _to_bytes(topic), timeout)
 
 cdef class TurboClient:
-    def __cinit__(self, bytes url):
+    def __cinit__(self, object url):
         self.socket = None
-        self.url = url
+        self.url = _to_bytes(url)
         self.lock = Lock()
         self.connect()
 
@@ -72,8 +72,8 @@ cdef class TurboClient:
             # Creates server socket.
             self.socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
-            protocol, address, = self.url.split('://')
-            host, port, = address.split(':')
+            protocol, address, = self.url.split(b'://')
+            host, port, = address.split(b':')
             self.socket.connect((host, int(port)))
             self.socket_fd = self.socket.fileno()
 
@@ -81,8 +81,8 @@ cdef class TurboClient:
         self.close()
         self.connect()
 
-    def get_queue(self, bytes name):
-        return TurboWQueue(self, name)
+    def get_queue(self, object name):
+        return TurboWQueue(self, _to_bytes(name))
 
     def close(self):
         self.socket.close()

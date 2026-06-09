@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68", "wheel", "Cython>=3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "turbomq"
+version = "0.1.7"
+description = "TurboMQ - Message Queue System"
+readme = "README.md"
+requires-python = ">=3.8"
+license = "GPL-3.0-or-later"
+authors = [
+    { name = "Abi M.Sangarab", email = "abi@singiro.com" },
+]
+keywords = ["turbomq", "message", "queue", "amqp"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: C",
+]
+dependencies = [
+    "Cython>=3",
+]
+
+[project.urls]
+Homepage = "https://github.com/turbomq/engine"
+Download = "https://github.com/turbomq/engine/archive/0.1.7.tar.gz"
+
+[dependency-groups]
+dev = [
+    "build>=1.2",
+]

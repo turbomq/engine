@@ -12,7 +12,7 @@ def send(count, size):
 
     message = 'M' * size;
 
-    for i in xrange(count):
+    for i in range(count):
         q.push('in', message)
 
 c = TurboClient('tcp://127.0.0.1:33444')
@@ -21,7 +21,7 @@ q = c.get_queue('stress')
 
 start_time = time.time()
 threads = []
-for i in xrange(thread_count):
+for i in range(thread_count):
     t = Thread(target=send, args=(message_count_per_thread, message_size))
     t.start()
     threads.append(t)
