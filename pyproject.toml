@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "turbomq"
-version = "0.1.7"
+version = "0.1.8"
 description = "TurboMQ - Message Queue System"
 readme = "README.md"
 requires-python = ">=3.8"
@@ -25,7 +25,7 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/turbomq/engine"
-Download = "https://github.com/turbomq/engine/archive/0.1.7.tar.gz"
+Download = "https://github.com/turbomq/engine/archive/0.1.8.tar.gz"
 
 [dependency-groups]
 dev = [
