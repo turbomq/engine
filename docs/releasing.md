@@ -30,8 +30,8 @@ Run the `Publish` workflow manually and select `testpypi`.
 4. Create and push a matching tag:
 
 ```bash
-git tag v0.1.9
-git push origin v0.1.9
+git tag v0.1.10
+git push origin v0.1.10
 ```
 
 The `Publish` workflow builds the distributions and publishes them to PyPI when a `v*` tag is pushed.

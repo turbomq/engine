@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools>=68", "wheel", "Cython>=3"]
+requires = ["setuptools>=77", "wheel", "Cython>=3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "turbomq"
-version = "0.1.9"
+version = "0.1.10"
 description = "TurboMQ - Message Queue System"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -27,12 +27,12 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/turbomq/engine"
-Download = "https://github.com/turbomq/engine/archive/0.1.9.tar.gz"
+Download = "https://github.com/turbomq/engine/archive/0.1.10.tar.gz"
 
 [dependency-groups]
 dev = [
     "build>=1.2",
-    "setuptools>=68",
+    "setuptools>=77",
     "twine>=6.0",
     "wheel",
 ]
