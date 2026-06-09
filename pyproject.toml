@@ -30,4 +30,5 @@ Download = "https://github.com/turbomq/engine/archive/0.1.7.tar.gz"
 [dependency-groups]
 dev = [
     "build>=1.2",
+    "twine>=6.0",
 ]

@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build:
+    name: Build and smoke test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --locked --dev
+
+      - name: Build extension in place
+        run: uv run python setup.py build_ext --inplace
+
+      - name: Smoke test
+        run: |
+          uv run python - <<'PY'
+          from turbomq import TurboEngine
+
+          engine = TurboEngine('tcp://127.0.0.1:33444', 1)
+          queue = engine.get_queue('test')
+          queue.push('topic', 'payload')
+          message = queue.pop('topic', 1)
+          assert message is not None
+          assert message.content == b'payload'
+          engine.destroy()
+          PY
+
+      - name: Build distributions
+        run: uv run python -m build
+
+      - name: Check distributions
+        run: uv run twine check dist/*

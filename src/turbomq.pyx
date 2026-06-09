@@ -13,7 +13,12 @@
 #    You should have received a copy of the GNU General Public License
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-__version__ = '0.1.7'
+from importlib.metadata import PackageNotFoundError, version
+
+try:
+    __version__ = version('turbomq')
+except PackageNotFoundError:
+    __version__ = '0+unknown'
 
 include "client.pyx"
 
