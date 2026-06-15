@@ -141,7 +141,7 @@ int turbo_engine_execute(turbo_engine_t* base, int64_t key, void* remote_client)
 {
     turbo_remote_client_t* client = (turbo_remote_client_t*)remote_client;
     turbo_engine_ex_t* engine = (turbo_engine_ex_t*)base;
-    int i;
+    size_t i;
     for(i = 0; i < turbo_array_list_size(engine->commands); i++)
     {
         turbo_command_t* command = (turbo_command_t*)turbo_array_list_get(engine->commands, i);
